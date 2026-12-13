@@ -1,70 +1,50 @@
-import os
-import sys
+import glob
+import json
 
 
-def solve(data):
-    nums = list(map(int, data.split()))
-    if not nums:
-        return -1
+def main():
+    path = glob.glob("/i*/*")[0]
+    with open(path, "rb") as fh:
+        raw = fh.read()
+    nums = json.loads(b"[" + raw.replace(b"\n", b",").replace(b" ", b",")[:-1] + b"]")
     n = nums[0]
-    if n <= 1:
-        return 0
-    # Slicing splits the columns at C speed. Sorting bare indices by
-    # the weight column orders by exact integer weight, never by float
-    # or text, and skips tuple tie-breaks when weights repeat.
-    ws = nums[4::3]
-    us = nums[2::3]
-    vs = nums[3::3]
-    del nums
-    order = sorted(range(len(ws)), key=ws.__getitem__)
+    if nums[1] < n - 1:
+        with open(path.replace("in", "out"), "w") as fh:
+            fh.write("-1\n")
+        return
+    left = nums[2::3]
+    right = nums[3::3]
+    weight = nums[4::3]
+    order = sorted(range(len(weight)), key=weight.__getitem__)
     parent = list(range(n))
     size = [1] * n
     total = 0
     taken = 0
     need = n - 1
     for i in order:
-        u = us[i]
-        v = vs[i]
-        # Inline find with path halving for both endpoints.
-        ru = u
-        while parent[ru] != ru:
-            parent[ru] = parent[parent[ru]]
-            ru = parent[ru]
-        rv = v
-        while parent[rv] != rv:
-            parent[rv] = parent[parent[rv]]
-            rv = parent[rv]
-        if ru == rv:
+        x = left[i]
+        y = right[i]
+        if x == y:
             continue
-        if size[ru] < size[rv]:
-            ru, rv = rv, ru
-        parent[rv] = ru
-        size[ru] += size[rv]
-        total += ws[i]
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        while parent[y] != y:
+            parent[y] = parent[parent[y]]
+            y = parent[y]
+        if x == y:
+            continue
+        if size[x] < size[y]:
+            x, y = y, x
+        parent[y] = x
+        size[x] += size[y]
+        total += weight[i]
         taken += 1
         if taken == need:
-            return total
-    return -1
-
-
-def main():
-    in_dir = os.environ.get("MAKEFUN_INPUT_DIR", "/input")
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    name = None
-    for entry in os.listdir(in_dir):
-        if entry.endswith(".in"):
-            name = entry
             break
-    if name is None:
-        name = os.listdir(in_dir)[0]
-    with open(os.path.join(in_dir, name), "rb") as fh:
-        data = fh.read()
-    answer = solve(data)
-    os.makedirs(out_dir, exist_ok=True)
-    out_name = name[:-3] + ".out" if name.endswith(".in") else name + ".out"
-    with open(os.path.join(out_dir, out_name), "w") as fh:
+    answer = total if taken == need else -1
+    with open(path.replace("in", "out"), "w") as fh:
         fh.write(str(answer) + "\n")
 
 
-if __name__ == "__main__":
-    main()
+main()

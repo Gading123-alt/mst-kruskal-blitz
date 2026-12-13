@@ -1,18 +1,21 @@
-# Kruskal, but the sort is the tree
+# mst-kruskal-blitz
 
-[![make.fun](https://make.fun/badge/u-hamsyh-minimum-spanning-tree-blitz-fastest-solver-0ebf78fa.svg)](https://make.fun/bounty/u-hamsyh-minimum-spanning-tree-blitz-fastest-solver-0ebf78fa)
-[![rank](https://make.fun/badge/u-hamsyh-minimum-spanning-tree-blitz-fastest-solver-0ebf78fa/Gading123-alt/mst-kruskal-blitz/rank.svg)](https://make.fun/bounty/u-hamsyh-minimum-spanning-tree-blitz-fastest-solver-0ebf78fa)
-[![reward](https://make.fun/badge/u-hamsyh-minimum-spanning-tree-blitz-fastest-solver-0ebf78fa/Gading123-alt/mst-kruskal-blitz/reward.svg)](https://make.fun/bounty/u-hamsyh-minimum-spanning-tree-blitz-fastest-solver-0ebf78fa)
+[![make.fun · u-hamsyh-minimum-spanning-tree-blitz-fastest-solver-0ebf78fa](https://make.fun/badge/u-hamsyh-minimum-spanning-tree-blitz-fastest-solver-0ebf78fa.svg)](https://make.fun/bounty/u-hamsyh-minimum-spanning-tree-blitz-fastest-solver-0ebf78fa?utm_source=github&utm_medium=readme&utm_campaign=u-hamsyh-minimum-spanning-tree-blitz-fastest-solver-0ebf78fa)
+[![rank](https://make.fun/badge/u-hamsyh-minimum-spanning-tree-blitz-fastest-solver-0ebf78fa/Gading123-alt/mst-kruskal-blitz/rank.svg)](https://make.fun/bounty/u-hamsyh-minimum-spanning-tree-blitz-fastest-solver-0ebf78fa/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-hamsyh-minimum-spanning-tree-blitz-fastest-solver-0ebf78fa)
+[![reward](https://make.fun/badge/u-hamsyh-minimum-spanning-tree-blitz-fastest-solver-0ebf78fa/Gading123-alt/mst-kruskal-blitz/reward.svg)](https://make.fun/bounty/u-hamsyh-minimum-spanning-tree-blitz-fastest-solver-0ebf78fa?utm_source=github&utm_medium=readme&utm_campaign=u-hamsyh-minimum-spanning-tree-blitz-fastest-solver-0ebf78fa)
 
-A minimum-spanning-tree solver for up to 50,000 vertices and 100,000
-edges with exact weights below 2^62. Columns are sliced apart at C
-speed, bare indices are sorted by the weight column (no tuple
-tie-breaks when weights repeat, no float anywhere), and union-find
-with path halving and union by size walks the order once, stopping
-the moment the tree closes. Disconnected graphs answer -1; totals
-past 2^63 print in full.
+Fastest minimum spanning tree solver in pure Python: the graph text is parsed
+by the C JSON scanner, edges are ordered by sorting indices against the weight
+column (no tuple construction, no tie comparisons on endpoints), and Kruskal
+runs with union-by-size plus path halving, stopping the moment the tree is
+complete. Exact integer arithmetic throughout, so weights near 2^62 and
+answers past 2^63 stay exact.
 
-Run: `python3 main.py` with `MAKEFUN_INPUT_DIR` holding one `.in`
-file; the answer lands in `MAKEFUN_OUTPUT_DIR` as the matching `.out`.
+## Run it
 
-Built for [make.fun](https://make.fun/bounty/u-hamsyh-minimum-spanning-tree-blitz-fastest-solver-0ebf78fa).
+```sh
+python3 main.py
+```
+
+Reads the single graph file in `/input` and writes the MST weight (or `-1`
+when disconnected) to the matching file in `/output`.
